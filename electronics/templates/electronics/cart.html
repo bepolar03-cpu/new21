@@ -1,0 +1,35 @@
+{% extends "electronics/base.html" %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+<h1 class="mb-4">Корзина</h1>
+{% if cart.items.all %}
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr><th>Товар</th><th>Количество</th><th>Цена</th><th>Сумма</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for item in cart.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>
+                    <form method="post" action="{% url 'electronics:update_cart' item.id %}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="form-control w-25">
+                        <button type="submit" class="btn btn-sm btn-secondary">Обновить</button>
+                    </form>
+                </td>
+                <td>{{ item.product.price }} ₽</td>
+                <td>{{ item.total_price }} ₽</td>
+                <td><a href="{% url 'electronics:remove_from_cart' item.id %}" class="btn btn-sm btn-danger">Удалить</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<h4 class="text-end">Итого: {{ cart.total_price }} ₽</h4>
+{% else %}
+<p>Корзина пуста</p>
+{% endif %}
+<a href="{% url 'electronics:product_list' %}" class="btn btn-secondary mt-3">Продолжить покупки</a>
+{% endblock %}
